@@ -1,0 +1,158 @@
+# Pick by Light Projekt Fortschrittsbericht
+## Wöchentliches Update: 8. - 15. April 2025
+
+Entwicklungsfortschritt
+In dieser Woche habe ich in Zusammenarbeit mit Adthe Shabani den Testaufbau der Hardware eingerichtet und die virtuelle Umgebung der Python-Laufzeit für den Mikrocontroller eingerichtet.
+
+Hardware-Integration
+Die folgenden Komponenten wurden erfolgreich in unseren Entwicklungsaufbau eingebaut derzeit noch ohne Breadbord:
+
+- **LCD-Display**: Einer der uns zugeteilten LCD-Bildschirme wurde angeschlossen und konfiguriert
+  - Diese LCD Display benötigt 4 Anschluss GPIO pins:
+    - SCL angebunden an Pin NR 5 welcher ein GPIO 3 pin ist.
+    - SDA angebunden an Pin NR 3 welcher ein GPIO 2 pin ist.
+    - VCC angebunden an Pin NR 4 welcher ein 5V pin ist.
+    - GND Angebunden an Pin NR 14 welcher ein Grundungs pin ist.
+- **Touchsensor**: Erfolgreiche Integration eines uns zugewiesenen Touchsensors
+  - Diese Hardware einheit benötigt 3 pins:
+    - VCC angebunden an Pin NR 1 welcher ein 3V pin ist.
+    - I/O angebunden an Pin NR 7 welcher ein GPIO4 pin ist.
+    - GND angebunden an Pin NR 8 welcher ein erdungs pin ist
+- **LED-Streifen**: Aufbauend auf meiner Arbeit aus der letzten Woche bleibt der LED-Streifen funktionsfähig
+  - Diese Hardware einheit benötigt 3 pins:
+    - Jeweils wieder ein I/o pin Gebunden an Pin NR 8 welcher GPIO18 enspricht.
+    - Ein Strom pin Gebunden an Pin NR 2 ein 5V pin.
+    - Ein Erdungs pin in diesem fall NR 6.
+
+## Software-Umgebung
+
+#### Unser Testprogramm zur Steuerung der Hardware-Komponenten läuft in einer Python-Umgebung mit den folgenden wichtigen Bibliotheken:
+ - Adafruit-Blinka                          8.56.0
+ - Adafruit-Blinka-Raspberry-Pi5-Neopixel   1.0.0rc2
+ - adafruit-circuitpython-74hc595           1.4.6
+ - adafruit-circuitpython-busdevice         5.2.11
+ - adafruit-circuitpython-charlcd           3.5.1
+ - adafruit-circuitpython-connectionmanager 3.1.3
+ - adafruit-circuitpython-mcp230xx          2.5.16
+ - adafruit-circuitpython-neopixel          6.3.15
+ - adafruit-circuitpython-pcf8574           1.0.12
+ - adafruit-circuitpython-pixelbuf          2.0.7
+ - adafruit-circuitpython-requests          4.1.10
+ - adafruit-circuitpython-typing            1.11.2
+ - Adafruit-PlatformDetect                  3.77.0
+ - Adafruit-PureIO                          1.1.11
+ - adafruit-python-shell                    1.9.1
+
+#### Und den folgenden Tool- und Hilfsbibliotheken:
+ - args                                     0.1.0
+ - binho-host-adapter                       0.1.6
+ - clint                                    0.5.1
+ - lgpio                                    0.2.2.0
+ - pip                                      25.0.1
+ - pyftdi                                   0.56.0
+ - pyserial                                 3.5
+ - pyusb                                    1.3.1
+ - RPi.GPIO                                 0.7.1
+ - rpi-lgpio                                0.6
+ - rpi_ws281x                               5.0.0
+ - setuptools                               78.1.0
+ - sysv_ipc                                 1.1.0
+ - typing_extensions                        4.13.1
+
+Sollten wir uns für die Nutzung des LCD-Bildschirms entscheiden, müssten die Dependencies ausreichen. Falls wir uns stattdessen für den LED-Bildschirm entscheiden, der uns heute zugeteilt wurde, müssten weitere Bibliotheken der Laufzeit hinzugefügt werden, wie z.B.:
+
+Adafruit CircuitPython TM1637
+
+Das von uns erstellte Testprogramm lässt eine LED-Animation laufen und gibt eine Nachricht auf dem LCD-Bildschirm aus. Nachdem der Touchsensor berührt wird, wird die Animation unterbrochen und eine andere Nachricht ausgegeben.
+
+```
+import time
+import math
+import board
+import digitalio
+import neopixel
+
+
+from adafruit_pcf8574 import PCF8574
+from adafruit_character_lcd.character_lcd import Character_LCD_Mono
+import busio
+
+
+TOUCH_PIN = board.D14     # TTP223 OUT → GPIO17
+LED_PIN = board.D18       # NeoPixel DIN → GPIO18
+NUM_PIXELS = 150
+BRIGHTNESS = 0.3
+WAVE_SPEED = 0.05
+
+i2c = busio.I2C(board.SCL, board.SDA)
+pcf = PCF8574(i2c, address=0x27)
+time.sleep(0.5)
+
+rs = pcf.get_pin(0)
+en = pcf.get_pin(2)
+d4 = pcf.get_pin(4)
+d5 = pcf.get_pin(5)
+d6 = pcf.get_pin(6)
+d7 = pcf.get_pin(7)
+backlight = pcf.get_pin(3)
+backlight.switch_to_output(value=True)
+
+lcd_columns = 16
+lcd_rows = 2
+lcd = Character_LCD_Mono(rs, en, d4, d5, d6, d7, columns=lcd_columns, lines=lcd_rows)
+
+
+touch = digitalio.DigitalInOut(TOUCH_PIN)
+touch.direction = digitalio.Direction.INPUT
+touch.pull = digitalio.Pull.DOWN  # TTP223 idles LOW, goes HIGH on touch
+
+
+pixels = neopixel.NeoPixel(LED_PIN, NUM_PIXELS, brightness=BRIGHTNESS, auto_write=False)
+
+
+def wave_animation():
+    t = time.monotonic()
+    for i in range(NUM_PIXELS):
+        brightness = (math.sin((i / 5.0) + t * 3) + 1) / 2  # Range 0–1
+        r = int(255 * brightness)
+        g = int(64 * brightness)
+        b = int(255 * (1 - brightness))
+        pixels[i] = (r, g, b)
+    pixels.show()
+
+print("Running. Touch the sensor to stop the animation.")
+
+try:
+    lcd.clear()
+    lcd.message = "Follow lights to\npick up item"
+
+    last_touch_state = False
+
+    while True:
+        if touch.value:
+            if not last_touch_state:
+                lcd.clear()
+                lcd.message = "Waiting for next\nactivation..."
+                last_touch_state = True
+
+            pixels.fill((0, 0, 0))
+            pixels.show()
+            time.sleep(0.1)
+        else:
+            if last_touch_state:
+                lcd.clear()
+                lcd.message = "Follow lights to\npick up item"
+                last_touch_state = False
+
+            wave_animation()
+            time.sleep(WAVE_SPEED)
+
+except KeyboardInterrupt:
+    pixels.fill((0, 0, 0))
+    pixels.show()
+    lcd.clear()
+    lcd.message = "Stopped by user"
+    print("\nStopped.")
+```
+
+
