@@ -13,6 +13,7 @@
 - Mit SQL gearbeitet: grundlegende Kenntnisse zu Datenbankabfragen, Migrationen und dem Umgang mit `makemigrations` und `migrate` gesammelt. Daten aus der SQLite-Datenbank abgerufen und geprüft.
 - Virtuelle Umgebung genutzt: Code wurde in einer isolierten Umgebung ausgeführt, um externe Abhängigkeiten zu verwalten und das Projekt sauber zu halten. (Pip Befehle)
 
+--- 
 ![Mitgliederliste](Bilder/DjangoServer.png)
 ![MitgliederDetails](Bilder/DjangoServerDetails.png)
 ![Adminpnael](Bilder/Djangoadmin.png)
