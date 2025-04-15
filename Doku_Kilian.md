@@ -4,13 +4,14 @@
 
 ---
 
-### Django-Projekt – Member Management
+## Django-Projekt – Member Management
 
-- Backend-Logik entwickelt: einfache View-Funktionen erstellt, Daten aus der Datenbank geladen und weitergegeben
-- Frontend mit Templates gebaut: Mitgliederliste als HTML gerendert, inklusive Detailseite für einzelne Member
-- Routing gelernt und angewendet: URLs definiert, Views zugeordnet, Parameter wie Member-IDs übergeben
-- Admin Panel kennengelernt: Modelle im Admin sichtbar gemacht, erste Datensätze direkt im Interface angelegt
-- Mit SQL gearbeitet: Basisverständnis für Datenbank-Tabellen, Einträge und deren Verknüpfung bekommen
+- Backend-Logik entwickelt: einfache View-Funktionen erstellt, die Daten aus dem Datenbankmodell abrufen und an Templates weitergeben. Dabei wurde das Zusammenspiel zwischen Model, View und Template klarer.
+- Frontend mit Templates gebaut: eine Übersicht aller Mitglieder als HTML-Seite umgesetzt. Zusätzlich wurde eine Detailansicht für einzelne Member eingebaut, die auf Basis der ID aufgerufen wird.
+- Routing gelernt und angewendet: URLs definiert, inklusive der Übergabe dynamischer Parameter wie `id`. Fehlermeldungen wie 404 analysiert und behoben.
+- Admin Panel eingerichtet: das Django-Admin-Interface genutzt, um Modelle zu registrieren. Ein Superuser wurde erstellt, um Zugriff auf das Panel zu bekommen. Erste Daten manuell über das Interface angelegt.
+- Mit SQL gearbeitet: grundlegende Kenntnisse zu Datenbankabfragen, Migrationen und dem Umgang mit `makemigrations` und `migrate` gesammelt. Daten aus der SQLite-Datenbank abgerufen und geprüft.
+- Virtuelle Umgebung genutzt: Code wurde in einer isolierten Umgebung ausgeführt, um externe Abhängigkeiten zu verwalten und das Projekt sauber zu halten. (Pip Befehle)
 
 ---
 
