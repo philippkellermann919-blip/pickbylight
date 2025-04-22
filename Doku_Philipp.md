@@ -155,4 +155,34 @@ except KeyboardInterrupt:
     print("\nStopped.")
 ```
 
+# Pick by Light – Projekt Fortschrittsbericht
+
+## Wöchentliches Update: 15. – 22. April 2025
+
+### Entwicklungsfortschritt
+Diese Woche habe ich den zuvor erwähnten LED-Bildschirm ausprobiert, war jedoch nicht in der Lage, ein kompatibles Framework zu finden. Grund dafür sind Unterschiede in der Art, wie der Raspberry Pi 5 mit GPIO-Signalen und Chips umgeht – insbesondere im Vergleich zu älteren Pi-Modellen. Aufgrund dieser Inkompatibilität bleibt es bei der Nutzung des LCD-Bildschirms.
+
+Des Weiteren habe ich erfolgreich die Django-Umgebung lokal bei mir eingerichtet, an der Kilian Ruh gearbeitet hat. Diese läuft jetzt auf meinem Setup stabil und ist einsatzbereit für kommende Software-Implementationen.
+
+### Hardware-Integration
+
+#### Netzteil und Stromversorgung
+Zur Entlastung des Raspberry Pi 5 wurde ein uns mitgegebenes externes Netzteil angeschlossen. Der Anschluss erfolgte über zwei Male/Male-Kabel, die das Netzteil mit dem Breadboard verbinden.
+
+Besonderes Augenmerk lag auf einer sauberen Stromverteilung und dem **Common Ground**: Alle Komponenten teilen sich eine gemeinsame Masseverbindung, um Schwankungen und unerwartetes Verhalten im Stromkreis zu vermeiden.
+
+#### Anschlussreihenfolge
+Die Reihenfolge beim Aufbau wurde wie folgt eingehalten:
+
+1. **Raspberry Pi 5** – wurde als erstes korrekt mit Strom und Netzwerk verbunden.  
+2. **Bauteile** – LCD, Touchsensor und LED-Streifen wurden daraufhin einzeln verbunden.  
+3. **Netzteil** – wurde zuletzt angeschlossen, um Spannungsspitzen beim Einstecken zu vermeiden.  
+
+### Zusammenfassung
+- LED-Bildschirm wird aufgrund GPIO-Inkompatibilität nicht weiter verfolgt.
+- LCD-Bildschirm bleibt im Einsatz und funktioniert weiterhin zuverlässig.
+- Die Django-Umgebung wurde erfolgreich bei mir eingerichtet.
+- Externes Netzteil sorgt nun für stabilere Spannungsversorgung.
+- Aufbau erfolgt strukturiert und unter Beachtung von Stromfluss und Erdung.
+
 
