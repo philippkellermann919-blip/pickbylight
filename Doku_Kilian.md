@@ -34,3 +34,34 @@
 - Prioritäten besprochen und nächste Schritte geplant
 
 ---
+
+### Wöchentliches Update: 15. – 22. April 2025
+
+---
+
+## Neues Django-Projekt – Auftragsmanagement mit Lageranbindung
+
+- **Neues Projekt gestartet:** Die bisherige Demo-Logik wurde durch ein vollständiges Django-Projekt mit realer Auftrags- und Lagerstruktur ersetzt. Ziel ist es, echte Pickprozesse im Rahmen des Pick-by-Light-Systems abzubilden.
+
+- **Zentrale Datenmodelle implementiert:**
+  - `Box`: Repräsentiert einzelne Lagerboxen mit Position (1–9), Form, Farbe und aktuellem Bestand (`stock`).
+  - `Order`: Ein Auftrag mit Erstellungsdatum und Status (`is_completed`).
+  - `OrderItem`: Verknüpft Boxen mit einem Auftrag, inklusive benötigter Stückzahl (`quantity`).
+
+- **Frontend für Auftragsverwaltung umgesetzt:**
+  - Alle offenen Aufträge werden auf einer Übersichtsseite angezeigt.
+  - Bei Klick auf einen Auftrag öffnet sich die Detailseite mit allen benötigten Positionen (Boxen und Mengen).
+  - Die Benutzer*innen können den Auftrag abschließen – dabei prüft das System, ob genug Bestand vorhanden ist.
+
+- **Backend-Logik für Lagerentnahme:**
+  - Bei Bestätigung des Auftrags wird für jede Position geprüft, ob genug Material in der Box liegt.
+  - Wenn ja, wird der Bestand automatisch reduziert und der Auftrag als abgeschlossen markiert.
+  - Fehler- und Erfolgsmeldungen werden über das Django `messages`-Framework eingeblendet.
+
+- **Admin-Oberfläche erweitert:** Die Modelle `Box`, `Order` und `OrderItem` wurden im Admin registriert, um schnelle Eingabe und Pflege von Daten zu ermöglichen.
+
+- **Templates angepasst:** Es wurden zwei zentrale Templates erstellt:
+  - `all_orders.html` für die Auftragsliste
+  - `order_detail.html` für die Detailansicht eines Auftrags
+
+- **Benutzerinteraktion optimiert:** Die Aktion zur Bestätigung des Auftrags erfolgt über ein einfaches Formular mit POST-Methode. Fehler (z. B. bei zu wenig Bestand) werden abgefangen und direkt im Frontend angezeigt.
