@@ -65,3 +65,22 @@
   - `order_detail.html` für die Detailansicht eines Auftrags
 
 - **Benutzerinteraktion optimiert:** Die Aktion zur Bestätigung des Auftrags erfolgt über ein einfaches Formular mit POST-Methode. Fehler (z. B. bei zu wenig Bestand) werden abgefangen und direkt im Frontend angezeigt.
+
+### Wöchentliches Update: 22. – 29. April 2025
+
+---
+
+## Architekturentscheidungen & erste Hardwareanbindung
+
+- **Systemarchitektur analysiert:** In dieser Woche wurde die grundlegende Entscheidung vorbereitet, ob alle Komponenten (Webserver, Datenbank und Hardwaresteuerung) direkt auf dem Raspberry Pi ausgeführt werden sollen, oder ob eine saubere Trennung (z. B. per MQTT zwischen Backend und Pi) langfristig sinnvoller ist. Dabei wurden Vor- und Nachteile (Latenz, Stabilität, Wartbarkeit) der jeweiligen Varianten abgewogen.
+
+- **Pragmatischer Start mit All-in-One-Architektur:** Für die erste funktionierende Version wurde entschieden, das Django-Backend und die Hardwaresteuerung gemeinsam auf dem Raspberry Pi laufen zu lassen. Dies ermöglicht eine schnelle Umsetzung ohne zusätzliches Messaging-System, was in der frühen Phase von Vorteil ist.
+
+- **Erster Verbindungstest erfolgreich umgesetzt:** Die bestehende Django-Logik wurde mit einem Hardwarecontroller verbunden. Ein Microcontroller-Modul mit LCD-Anbindung wurde aus einer View heraus aufgerufen. Dadurch ist es nun möglich, direkt aus der Django-Logik einen Hardwareprozess (z. B. Anzeige auf dem LCD oder Ansteuerung von LEDs) zu starten.
+
+- Die Grundlage für weitere Hardwareintegration ist damit geschaffen – z. B. für LED-Controller, Button-Controller und automatische Display-Updates.
+
+- Zudem habe ich noch ein Diagramm mit Miro erstellt, welches alle Komponenten zur Übersichtlichkeit zeigt. Die Logik ist dabei noch nicht final. 
+---
+
+![Komponenten](Bilder/Komponenten.png)
