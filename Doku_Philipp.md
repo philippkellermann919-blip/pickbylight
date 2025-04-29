@@ -186,3 +186,33 @@ Die Reihenfolge beim Aufbau wurde wie folgt eingehalten:
 - Aufbau erfolgt strukturiert und unter Beachtung von Stromfluss und Erdung.
 
 
+# Pick by Light – Projekt Fortschrittsbericht
+
+# Wöchentliches Update: 22. – 29. April 2025
+
+## Verkabelungsstrategie
+
+Nach dem aktuellen Plan wird **ein einziges GND-Kabel** vom Breadboard über die gesamte Länge der Aufbaustruktur verlegt. An dieses Kabel werden alle Grundungen der **LCD-Displays** und **Touchsensoren** angeschlossen.
+
+### Touchsensoren
+
+- Jeder der **9 Touchsensoren** benötigt:
+  - Einen **eigenen GPIO-Pin** für den **I/O-Anschluss**.
+  - Einen **separaten VCC-Anschluss**.
+- GND wird gemeinsam über das zentrale GND-Kabel geführt.
+
+### LCD-Displays
+
+- Die LCDs nutzen das **I2C-Protokoll**. Das bedeutet:
+  - **Ein einziges SDA-Kabel** und **ein einziges SCL-Kabel** werden über die gesamte Länge des Systems verlegt und mit allen Displays verbunden.
+- Der **VCC-Anschluss** wird ebenfalls **parallel geschaltet**, also ein Kabel mit mehreren Abzweigungen.
+- Auch hier wird GND über das gemeinsame GND-Kabel angeschlossen.
+
+## Gesamtkabellänge
+
+Die berechnete Gesamtlänge des benötigten Kupferkabels beläuft sich auf **mindestens 26,4 Meter**, unter der Annahme, dass **20 cm Jumperkabel** verwendet werden.
+
+### Aktueller Bestand
+
+Derzeit sind lediglich **10 Meter Kupferkabel** vorhanden, was auf ein Versäumnis meinerseits zurückzuführen ist. Eine Nachbestellung ist dringend erforderlich, um den Aufbau wie geplant realisieren zu können.
+
