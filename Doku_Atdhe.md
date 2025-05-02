@@ -393,9 +393,10 @@ except KeyboardInterrupt:
 ## Wöchentliches Update: 23. - 29. April 2025
 
 Terminvereinbarung am Mittwoch den 30.04.25 mit Herrn Hog zum Löten der Buttons.
-Treffpunkt 11.30 Uhr mit Phillip und Herrn Hog an Hochschule Offenburg.
+Treffpunkt 11.30 Uhr und Herrn Hog an Hochschule Offenburg.
 
-
+30.April: 2 BUttons gelötet(Länge 160,140)
+2.Mai: 3 Buttons gelötet (Länge 120,100,80)
 
 
 
