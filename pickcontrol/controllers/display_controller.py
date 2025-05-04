@@ -1,4 +1,3 @@
-# lcd_display.py
 from adafruit_character_lcd.character_lcd import Character_LCD_Mono
 from adafruit_pcf8574 import PCF8574
 import busio

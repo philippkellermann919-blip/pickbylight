@@ -1,36 +1,43 @@
 import time
-import math
+from pickcontrol.models import Box
+from .display_controller import LCDDisplay
+from .led_controller import LEDStrip
+from .button_controller import TouchSensor
 import board
-import digitalio
-import neopixel
-from LCD import LCDDisplay
 
 class Microcontroller:
     def __init__(self):
-        #ADD LCD'S HERE
-        self.lcd1 = LCDDisplay(i2c_address=0x27)
-        #ADD LED Config
-        self.pixels = neopixel.NeoPixel(board.D18, 150,brightness=0.3, auto_write=False)
-        #ADD Buttons
-        #Defined Order
-        orderstatus= False
 
-    def excecuteTask(self,lcd,index,pixels):
-        try:
-            while True:
-                lcd.display_message("Follow lights to\npick up item")
-                pixels[index] = (100, 0, 0)
-                pixels.show()
-        #currently exists for debbuging later probaply removed might also be useful dunno
-        except KeyboardInterrupt:
-            lcd.clear()
-            pixels.fill((0, 0, 0))
-            pixels.show()
-            print("\nStopped.")
-            return "taskfinished"
-    #Debugging Test Programm
+        # Initialize LCD display
+        self.lcd1 = LCDDisplay(i2c_address=0x27)
         
+        # Initialize LED strip (using default pin D18)
+        self.led_strip = LEDStrip()
+
+        # Initialize touch sensor (example pin D4 — adjust as needed)
+        self.touch_sensor = TouchSensor(board.D4)
+
+        # Placeholder for future order status logic
+        self.orderstatus = False
+
+        
+    def excecuteOrder(self, dbObj):
+        self.lcd1.display_message("Verarbeite\nAuftrag")
+        time.sleep(2)
+        self.lcd1.clear()
+        self.led_strip.clear()
+        return "taskfinished"
+
+    
+    def initial(self):
+        try:
+            box = Box.objects.get(position=1)
+            self.lcd1.display_message(f"{box.form} {box.color}\nStock: {box.stock}")
+        except Box.DoesNotExist:
+            self.lcd1.display_message("Box 1 not found")
+
+# Debug/Test entry point
 if __name__ == "__main__":
     controller = Microcontroller()
-    result = controller.excecuteTask(controller.lcd1,80,controller.pixels)
+    result = controller.excecuteTask(controller.lcd1, 10, 30, controller.led_strip)
     print(result)
