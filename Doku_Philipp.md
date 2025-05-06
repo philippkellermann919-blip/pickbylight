@@ -216,3 +216,44 @@ Die berechnete Gesamtlänge des benötigten Kupferkabels beläuft sich auf **min
 
 Derzeit sind lediglich **10 Meter Kupferkabel** vorhanden, was auf ein Versäumnis meinerseits zurückzuführen ist. Eine Nachbestellung ist dringend erforderlich, um den Aufbau wie geplant realisieren zu können.
 
+# Pick by Light – Projekt Fortschrittsbericht
+
+## Wöchentliches Update: 29. April – 6. Mai 2025
+
+### Entwicklungsfortschritt
+
+Diese Woche habe ich das Hochschul-VPN auf meiner **openSUSE Linux-Distribution** eingerichtet, um Daten vom Raspberry Pi 5 über einen Zwischenschritt ins Git-Repository hochladen zu können. Da sich der Pi nicht direkt mit dem VPN verbinden konnte, habe ich einen **USB-Stick mit ext4-Formatierung** eingerichtet, über den ich Projektdateien auf meinen Laptop übertrage und dann ins Repository pushe.
+
+#### Einrichtung des Cisco Secure Clients
+
+Ich habe den **Cisco Secure Client für Linux** unter openSUSE installiert, um Zugang zum HSO-VPN zu erhalten. Nach der erfolgreichen Grundinstallation trat jedoch ein Fehler beim Verbindungsaufbau auf.
+
+- Der Verbindungsversuch scheiterte an einer **nicht geladenen 2FA-Webkomponente**.
+- Die Lösung war die manuelle Installation der fehlenden Bibliothek `libwebkit2gtk-4_0-37`, die für die Darstellung des 2FA-Portals benötigt wird.
+- Nach der Installation funktionierte die Verbindung **stabil und vollständig**.
+
+Ein vorheriger Ansatz, das Problem durch Anlegen einer eigenen `vpnagentd.service`-Datei zu lösen, stellte sich als **Fehleinschätzung** heraus. Die Ursache war nicht ein fehlender Systemdienst, sondern die nicht installierte Bibliothek. Nach dem Zurücksetzen auf den Ursprungszustand lief der Client problemlos.
+
+Ein späterer Austausch mit dem IT-Service der Hochschule bestätigte:
+- Die Nutzung des Cisco-Clients unter Linux wird **nur eingeschränkt unterstützt**.
+- Die vorgenommenen Änderungen sind **nicht sicherheitskritisch**.
+- Verbindungsabbrüche traten nach Korrektur der Bibliothek **nicht mehr auf**.
+
+### Zusammenarbeit & Integration
+
+Gemeinsam mit meinem Teamkollegen **Kilian Ruh** haben wir den Server so weit eingerichtet, dass:
+
+- **Aufträge an den Hardware-Controller** geschickt werden können.
+- **Lagerbestände auf dem LCD-Display** angezeigt werden.
+- **Touchsensoren zur Bestätigung von Aufträgen** verwendet werden können.
+
+Diese Funktionen wurden am **5. Mai 2025** erfolgreich unserem **Teamleiter** präsentiert. Die Kommunikation zwischen Server und Hardware läuft nun **stabil und interaktiv**.
+
+### Zusammenfassung
+
+- Cisco Secure Client unter openSUSE erfolgreich zum Laufen gebracht.
+- Fehlerursache war ausschließlich die fehlende Bibliothek `libwebkit2gtk-4_0-37`.
+- Systemdienst `vpnagentd` funktionierte nach Wiederherstellung des Ursprungszustands.
+- VPN-Verbindung nun stabil nutzbar.
+- Hardwarecontroller empfängt nun Aufträge, Statusanzeige und Rückmeldung per Touchsensor sind aktiv.
+- Erfolgreiche Teampräsentation am 5. Mai.
