@@ -84,3 +84,31 @@
 ---
 
 ![Komponenten](Bilder/Komponenten.png)
+
+### Wöchentliches Update: 29. April – 06. Mai 2025
+
+---
+
+## Hardwarecontroller mit Django integriert (gemeinsam mit Phillip)
+
+Gemeinsam mit Phillip habe ich die Controller-Logik für die Hardware-Ansteuerung direkt in das bestehende Django-Projekt integriert. Die Verbindung zwischen Software und Hardware bestand bereits zuvor – neu ist die saubere Umsetzung einzelner Hardware-Komponenten in modularen Python-Klassen, die im Django-Workflow verwendet werden.
+
+Folgende Controller wurden umgesetzt:
+
+- **`led_controller.py`**  
+  Steuert die LED-Streifen gezielt an. Für jede Pickposition wird eine bestimmte LED oder ein Bereich aktiv geschaltet, basierend auf der Box-Position im Auftrag.
+
+- **`display_controller.py`**  
+  Steuert das LCD-Display. Zeigt Benutzeranweisungen an, z. B. welche Box als Nächstes zu picken ist. Wird im Ablauf dynamisch aktualisiert.
+
+- **`button_controller.py`**  
+  Überwacht einen Touchsensor, der als physischer Bestätigungsbutton fungiert. Der Django-View wartet auf Eingabe, bevor der Auftrag abgeschlossen wird.
+
+- **`system_controller.py`**  
+  Zentrale Steuerungsklasse (`Microcontroller`), die die drei oben genannten Komponenten kombiniert. Sie wird beim Abschicken eines Auftrags in der View eingebunden und übernimmt:
+  - LED- und Display-Aktivierung je Pickposition
+  - Warten auf Nutzereingabe (Touch)
+  - Aufräumen aller Anzeigen und Leuchten nach Abschluss oder Fehler
+
+Diese Controller sind nun vollständig in die Django-View-Logik integriert und steuern reale Hardware im Ablauf eines Auftrags.
+
