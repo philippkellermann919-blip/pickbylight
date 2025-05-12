@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h1>Auftrag: {{ order.name }}</h1>
+
+  <h3>Benötigte Teile:</h3>
+  <ul>
+    {% for item in order.items.all %}
+      <li>{{ item.quantity }}x {{ item.box.form }} {{ item.box.color }}</li>
+    {% empty %}
+      <li>Keine Teile zugeordnet.</li>
+    {% endfor %}
+  </ul>
+
+  <form method="POST">
+    {% csrf_token %}
+    <!-- Autor Atdhe Shabani: Zwei Buttons statt nur einem, mit klarer Zuordnung für Bestätigen und Abbrechen -->
+    <button type="submit" name="confirm_order">✅ Auftrag bestätigen</button>
+    <button type="submit" name="cancel_order" style="background-color:red; color:white;">❌ Auftrag abbrechen</button>
+  </form>
+
+  <p><a href="{% url 'orders' %}">Zurück zur Übersicht</a></p>
+
+  {% if messages %}
+    <script type="text/template" id="msg-data">
+      {% for message in messages %}
+        {{ message|escapejs }}
+      {% endfor %}
+    </script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const msg = document.getElementById("msg-data").textContent.trim();
+        if (msg) {
+          alert(msg);
+          window.location.href = "{% url 'orders' %}";
+        }
+      });
+    </script>
+  {% endif %}
+</body>
+</html>
+

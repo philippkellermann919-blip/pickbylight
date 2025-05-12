@@ -248,6 +248,8 @@ neuer Python Code:
 
 Tipp nach ersten Meilenstein von Julian:
 
+noch nicht getestet.
+
 Anforderungen für die 9 Boxen hinzugefügt.
 Licht leuchtet gelb an entsprechender Box:
 
@@ -393,12 +395,48 @@ except KeyboardInterrupt:
 ## Wöchentliches Update: 23. - 29. April 2025
 
 Terminvereinbarung am Mittwoch den 30.04.25 mit Herrn Hog zum Löten der Buttons.
+Information eingeholt zum Löten der Buttons.
 
 ## Wöchentliches Update: 30.April - 7. Mai 2025
 Treffpunkt 11.30 Uhr und Herrn Hog an Hochschule Offenburg.
 
-30.April: 2 BUttons gelötet(Länge 160,140)
+
+30.April: 2 Buttons gelötet(Länge 160,140)
 2.Mai: 3 Buttons gelötet (Länge 120,100,80)
+
+## Wöchentliches Update: 8.Mai - 14. Mai 2025
+
+9.Mai: restlichen Buttons gelötet
+
+11.Mai:Backend: Logik der Verarbeit von Auftägen:
+
+zusätlichen Abbruch Button für falsche Auftäge implementiert.
+
+Dazu die views.py und order_details.html angepasst:
+
+views.py:
+    ...
+    if request.method == 'POST':
+        if 'cancel_order' in request.POST:
+            # Autor Atdhe: Neuer Zweig für Abbrechen-Button hinzugefügt
+            messages.warning(request, "Der Auftrag wurde abgebrochen.")
+            controller.led_strip.clear()
+            controller.lcd1.clear()
+            return redirect('orders')
+    ...
+
+
+order_details.html:
+    ...
+  <form method="POST">
+    {% csrf_token %}
+    <!-- Autor Atdhe Shabani: Zwei Buttons statt nur einem, mit klarer Zuordnung für Bestätigen und Abbrechen -->
+    <button type="submit" name="confirm_order">✅ Auftrag bestätigen</button>
+    <button type="submit" name="cancel_order" style="background-color:red; color:white;">❌ Auftrag abbrechen</button>
+  </form>
+    ...
+
+
 
 
 
