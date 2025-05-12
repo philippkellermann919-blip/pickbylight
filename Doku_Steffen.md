@@ -13,3 +13,13 @@ Im Bereich der Scrum-Tools habe ich mich nach intensiver Recherche für Flying D
 Allerdings werden einige Grafiken aktuell falsch dargestellt, da sie sich am aktuellen Datum orientieren und wir erst jetzt ein Scrum-Tool eingeführt haben. Ich werde versuchen, diese Darstellungen noch entsprechend anzupassen.
 
 Trotzdem werden wir Flying Donut sowohl für die aktuelle als auch für die kommende Projektphase nutzen.
+
+29.04.25
+
+Diese Woche wurden die wie im Projektmanagement Dokument beschrieben das Backup erstellt und unser Scrum Tool aktualisiert. Des weiteren werde Ich in den kommenden Wochen die Pi bekommen und alle Materialien damit ich die Materialliste erstellen.
+
+06.05.25
+
+Zurzeit habe Ich etwas weniger zu tun da nur eine Person mit dem Pi arbeiten kann und den Code testen kann. Deshalb unterstütze ich etwas die anderen wenn sie irgendetwas benötigen und frage auch regelmäßig nach. Wahrscheinlich werde Ich dann bald mit dem löten beginnen.
+
+13.05.25
