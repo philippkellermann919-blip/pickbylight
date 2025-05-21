@@ -112,3 +112,56 @@ Folgende Controller wurden umgesetzt:
 
 Diese Controller sind nun vollständig in die Django-View-Logik integriert und steuern reale Hardware im Ablauf eines Auftrags.
 
+## Update: Mehrere Displays & Touchsensoren – 06. Mai bis 20. Mai 
+
+In diesem Zeitraum wurden mehrere zentrale Erweiterungen für das Pick-by-Light-System im Django-Projekt umgesetzt. Änderungen an views und system_controller wurden mit Steffen zusammen umgesetzt und getestet.
+
+---
+
+### Organisatorische und konzeptionelle Fortschritte
+
+- In **Miro** wurde ein **Softwarearchitektur-Diagramm** erstellt, das die Beziehung zwischen Backend, Views und den Hardwarekomponenten übersichtlich darstellt.
+- Die **Meilenstein-Präsentation** wurde vorbereitet.
+
+---
+
+### Änderungen an `system_controller.py`
+
+- Die Klasse `Microcontroller` verwaltet nun zwei Displays:
+  - `lcd1` (Adresse `0x26`) für Box 1
+  - `lcd2` (Adresse `0x27`) für Box 2
+- Die Methode `initial()` zeigt für beide Boxen den aktuellen Bestand auf dem zugehörigen Display an.
+- In `excecuteOrder()` werden beide Displays und die LED-Leiste nach Abschluss eines Auftrags zurückgesetzt.
+- Das Attribut `touch_sensors` enthält die GPIO-Zuweisungen für die Touchsensoren:
+  - z. B. `board.D4` für Box 1 und `board.D5` für Box 2
+- Die Methode `wait_for_box_touch()` wartet gezielt auf eine Eingabe für eine bestimmte Boxposition.
+
+Diese Struktur erlaubt die einfache Erweiterung auf bis zu neun Boxen durch Ergänzung weiterer Displays und Sensoren.
+
+---
+
+### Änderungen in `views.py`
+
+- In der `order_detail`-View werden alle Boxen des jeweiligen Auftrags identifiziert.
+- Für jede Box:
+  - wird der zuständige LED-Bereich rot aktiviert,
+  - der aktuelle Bestand auf dem zugehörigen Display angezeigt.
+- Die Bestätigung erfolgt isoliert pro Box:
+  - Jede Box wartet auf ihren eigenen Tastendruck.
+  - Nur bei korrekter Eingabe wird der Bestand reduziert.
+  - LEDs und Displayausgabe der jeweiligen Box werden danach gelöscht.
+- Der Auftrag wird erst dann abgeschlossen, wenn alle beteiligten Boxen bestätigt wurden.
+- Nicht benötigte Tasten lösen keine Aktionen aus und beeinflussen den Ablauf nicht.
+
+---
+
+### Ergebnis
+
+Durch diese Änderungen wird die Kommissionierlogik deutlich robuster und praxisnäher:
+
+- Zielgerichtete Anzeige pro Pickposition
+- Einzelne Bestätigungsschritte pro Box
+- Trennung von Hardwaresteuerung und Anwendungslogik
+- Vollständig in Django-Views integriert
+- Erweiterbar auf bis zu neun Boxen mit individueller Anzeige und Eingabe
+
