@@ -1,24 +1,39 @@
 import os
 import json
+import time
 from datetime import datetime
 import paho.mqtt.client as mqtt
-import time
+import ssl
+
+#Um das hier zu verwenden muss man paho auch installiert haben. Version 1.6.1 funktioniert. 
+
+#Für unsere Main Klasse: set_data() für den Aufruf, disconnect() für das trennen der Verbindung
+
+#Die Verbindung bleibt bisher so lange bestehen wie man es nicht abbricht. Ist zurzeit besser um zu überprüfen ob alles funktioniert
+
+
+
+
 
 # === MQTT-Client-Klasse ===
 class MQTTClientHandler:
     def __init__(self, broker, port, username, password, topic):
         self.topic = topic
-        self.json_path = os.path.join(os.path.expanduser("~/Downloads"), "event.json")
+        self.json_path = os.path.join(os.path.expanduser("~/Downloads"), "event.json") #Pfad zur Datei und Dateiname, gegebenenfalls ändern
         self.last_payload = None
 
-        # MQTT-Client einrichten
+        # MQTT-Client mit Version 3.1.1 (Mit der 5er Version die ich auch mal probiert habe gab es Probleme im Zusammenhang mit paho)
         self.client = mqtt.Client(client_id="json-sender", protocol=mqtt.MQTTv311)
         self.client.username_pw_set(username, password)
         self.client.on_connect = self.on_connect
         self.client.on_disconnect = self.on_disconnect
 
+        # TLS 
+        self.client.tls_set(tls_version=ssl.PROTOCOL_TLSv1_2)
+        print("TLS aktiviert")
+
         # Verbindung starten
-        print("🔄 Verbinde mit MQTT-Broker...")
+        print("Verbinde mit {broker}:{port} ...")
         self.client.connect(broker, port, keepalive=60)
         self.client.loop_start()
 
@@ -26,16 +41,13 @@ class MQTTClientHandler:
         if rc == 0:
             print("Verbunden mit MQTT-Broker.")
         else:
-            print(f"Verbindungsfehler (Code {rc})")
+            print("Verbindungsfehler (Code {rc})")
 
     def on_disconnect(self, client, userdata, rc):
-        print(f"Verbindung getrennt (Code {rc})")
+        print("Verbindung getrennt (Code {rc})")
 
-    def set_data(self, regal, fach, aktion):
-        
-        
-        # Daten vorbereiten, hier müssten wir gegebenfalls Änderungen vornehmen was genau wir für Angaben machen wollen. 
-        # Das hier wird später verwendet um es in die Datei zu schreiben.
+    def set_data(self, regal, fach, aktion):# Hier ist das Grundgerüst der Daten die wir versenden. Muss wahrscheinlich noch besprochen werden was genau hierhin soll. 
+                                            # Bisher kommen aufjedenfall Daten an den MQTT Server an
         new_data = {
             "regal": regal,
             "fach": fach,
@@ -43,21 +55,13 @@ class MQTTClientHandler:
             "timestamp": datetime.now().isoformat()
         }
 
-
-
-        # Vergleich ohne Timestamp
         compare_data = {k: new_data[k] for k in new_data if k != "timestamp"}
         payload_for_compare = json.dumps(compare_data, sort_keys=True)
 
         if payload_for_compare != self.last_payload:
-
-
-            # JSON Datei schreiben
             with open(self.json_path, "w") as file:
                 json.dump(new_data, file, indent=4)
 
-
-            # MQTT senden
             full_payload = json.dumps(new_data)
             self.client.publish(self.topic, full_payload)
             print("Gesendet:", full_payload)
@@ -72,26 +76,17 @@ class MQTTClientHandler:
         print("MQTT-Client getrennt.")
 
 
-# === Hauptteil / Anwendung ===
+#Hauptteil mit allen relevanten Daten für die Verbindung
 if __name__ == "__main__":
-    # MQTT-Client starten
     mqtt_client = MQTTClientHandler(
-        broker="141.79.71.205",
-        port=1883,
+        broker="dev.dsc.hs-offenburg.de",
+        port=8883,
         username="pick_by_light",
         password="Pick123",
         topic="pickbylight"
     )
 
-    # Beispielhafte Aufrufe 
-    try:
-        print("⏳ Starte Tests... (Strg + C zum Beenden)")
-        while True:
-            mqtt_client.set_data(regal="A1", fach=1, aktion="LED_AN")
-            time.sleep(5)
-            mqtt_client.set_data(regal="A1", fach=1, aktion="LED_AUS")
-            time.sleep(5)
-            mqtt_client.set_data(regal="B2", fach=3, aktion="LED_AN")
-            time.sleep(5)
-    except KeyboardInterrupt:
-        mqtt_client.disconnect()
+    input("Verbindung steht. Drücke Enter zum Beenden...\n")
+
+    mqtt_client.disconnect()
+
