@@ -257,3 +257,104 @@ Diese Funktionen wurden am **5. Mai 2025** erfolgreich unserem **Teamleiter** pr
 - VPN-Verbindung nun stabil nutzbar.
 - Hardwarecontroller empfängt nun Aufträge, Statusanzeige und Rückmeldung per Touchsensor sind aktiv.
 - Erfolgreiche Teampräsentation am 5. Mai.
+
+# Pick by Light – Projektfortschrittsbericht
+
+## Wöchentliches Update: 27. Mai – 03. Juni 2025
+
+Aufbau der Hardware und Verkabelung als Großes Projekt 6 LCDs und 6 Knöpfe sowie led Streifen Identifizierung von 2 Fehlerhaften LCDs zur erneuten verlötung.
+Nachbestellung eines weiteren LCDs.
+
+
+
+# Pick by Light – Projektfortschrittsbericht
+
+## Wöchentliches Update: 03. – 10. Juni 2025
+
+Weitere verlötung und bearbeitung der I^2c Backpacks der LCDs.
+
+
+
+
+# Pick by Light – Projektfortschrittsbericht
+
+## Wöchentliches Update: 10. – 17. Juni 2025
+
+---
+
+### Motivation für das Redesign
+
+Das bisherige Systemdesign koppelte den Django-Webserver und den Hardwarecontroller eng miteinander: Beide liefen innerhalb desselben Ausführungskontexts und griffen direkt auf gemeinsame Datenstrukturen und Prozesse zu. Diese enge Kopplung führte zu mehreren Problemen:
+
+- **Fehlende Modularität**: Änderungen an einer Komponente (z. B. am Hardwarecontroller) erforderten oft Anpassungen im gesamten Serverprozess.
+- **Keine parallele Auftragsverarbeitung**: Durch den blockierenden Touchsensor-Polling-Loop konnte immer nur ein Auftrag gleichzeitig verarbeitet werden.
+- **Erschwerte Erweiterbarkeit**: Neue Anforderungen – wie etwa das automatische Aktualisieren peripherer LCD-Displays bei Eingaben – ließen sich nur schwer integrieren.
+
+Ein konkreter Auslöser für das Redesign war der Wunsch, dass **LCD-Displays automatisch aktualisiert werden**, sobald der ihnen zugeordnete **Touchsensor einen Auftrag bestätigt**. Diese Art der ereignisbasierten Reaktion war in der bisherigen monolithischen Struktur nicht sinnvoll abbildbar.
+
+---
+
+### Neuorganisation und Redesign der Softwarearchitektur
+
+#### 1. Technische Entkopplung von Django und Hardwarecontroller
+
+Im Zuge des Redesigns wurden Webserver (Django) und Hardwarecontroller **als weitgehend unabhängige Einheiten entkoppelt**:
+
+- Beide Komponenten werden nun **eigenständig ausgeführt und kompiliert**.
+- Die Kommunikation erfolgt primär über definierte Schnittstellen:
+  - **MQTT (Message Queue Telemetry Transport)**: Django sendet Aufträge als MQTT-Nachrichten an den Hardwarecontroller.
+  - **Asynchrone WebSocket-Verbindung**: Der Hardwarecontroller sendet Statusupdates (z. B. Bestätigungen, Fehler oder Fortschritte) zurück an Django.
+- In Ausnahmefällen erfolgt ein direkter **Zugriff auf Django-Models** durch den Controller – etwa bei Datenbankoperationen oder Modellabfragen.
+
+Diese Architektur erhöht die **Wartbarkeit**, ermöglicht **asynchrone und nicht-blockierende Kommunikation** und schafft die Grundlage für zukünftige Erweiterungen wie ein zentrales Auftragsrouting.
+
+#### 2. Keine vollständige Trennung geplant
+
+Trotz der strukturellen Entkopplung bleibt der **Hardwarecontroller weiterhin innerhalb des Django-Kontexts eingebettet**. Er hat direkten Zugriff auf Models und Datenbankverbindungen. Eine vollständige Trennung (z. B. durch Containerisierung oder als eigenständiger Microservice) ist **nicht vorgesehen** und aus praktischen Gründen auch **nicht notwendig**. Diese Entscheidung erlaubt eine einfache Synchronisierung und reduziert Overhead bei Datenzugriffen.
+
+---
+
+### Umsetzung: LCD-Refresh nach Touch-Bestätigung
+
+Ein zentrales Ziel des Redesigns wurde bereits umgesetzt:  
+Sobald ein Benutzer eine Aktion über einen **Touchsensor bestätigt**, wird das zugehörige **LCD-Display automatisch aktualisiert**.
+
+- Die Zuordnung von Touchsensoren zu Displays erfolgt über die bestehende Box- und Slot-Logik im Hardwarecontroller.
+- Nach Erkennung einer Eingabe triggert der Controller einen LCD-Refresh im entsprechenden Thread.
+- Das ermöglicht eine sofortige und ortsnahe Rückmeldung, etwa durch Anzeige von Bestätigungen, Lagerständen oder Anweisungen – **ohne Verzögerung durch serverseitige Interaktion**.
+
+---
+
+### Parallele Auftragsverarbeitung
+
+Ein bedeutender Vorteil der neuen Architektur liegt in der **parallelen Verarbeitung mehrerer Aufträge**:
+
+- Der Hardwarecontroller enthält jetzt einen **MQTT-Consumer**, der für jeden eingehenden Auftrag einen **eigenen Thread** startet.
+- Diese Threads laufen unabhängig voneinander, wodurch die Systemleistung verbessert und die Flexibilität gesteigert wird.
+- Der vormals blockierende Touchsensor-Polling-Loop in der Django-View wurde vollständig in diese Threads ausgelagert.
+
+#### Einschränkung:
+
+Aufträge mit **überlappenden Boxenzuweisungen** können nicht gleichzeitig ausgeführt werden. Beispiel:
+
+- Auftrag A betrifft Boxen 1 und 2  
+- Auftrag B betrifft Boxen 2 und 3  
+→ Eine gleichzeitige Ausführung ist nicht möglich, da beide Threads auf dieselbe Hardwarekomponente (Box 2) zugreifen.
+
+Eine **ressourcenbasierte Koordination** über z. B. Mutexes oder Locks wäre denkbar, ist aber aktuell **nicht Teil des Systementwurfs**, da sie zusätzlichen Implementierungsaufwand und komplexe Synchronisationslogik erfordern würde.
+
+---
+
+### Anbindung an das Hochschul-MQTT-System
+
+Ein weiteres neues Feature ist die Möglichkeit, nach Abschluss eines Auftrags eine **Benachrichtigung an den zentralen MQTT-Broker der Hochschule** zu senden. Dieses Feature wurde von **Steffan Held** vollständig umgesetzt.
+
+- Bei Abschluss eines Auftrags wird eine MQTT-Nachricht mit folgendem Payload-Format versendet:
+
+```json
+{
+  "id": orderID,                         // ID des abgeschlossenen Auftrags
+  "Comissions Befehl": order,           // JSON-Repräsentation des Auftrags
+  "lagerstand": lagerstand,             // JSON-Repräsentation des gesamten Lagerbestands
+  "timestamp": "2025-06-17T12:34:56Z"   // ISO-Zeitstempel
+}
