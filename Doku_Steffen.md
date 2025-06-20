@@ -66,3 +66,4 @@ Das Python Programm soll in eine schon vorher gefertigte JSON Datei die Bestands
 Der MQTT Client wurde erstellt und stellt erfolgreich eine Verbindung mit dem MQTTRabbit eine Verbindung her. 
 Am Anfang gab es ein paar Komplikationen wegen der Version von MQTT und paho. 
 Diese wurden aber behoben. Des weiteren wurde die Verbidnung und der Datenversand getestet und anhand der Graphen überprüft.
+Das Programm wurde mit Kommentaren für die Verständlichkeit verbessert.
