@@ -60,3 +60,10 @@ Da natürlich manche in den Pfingstferien weniger Zeit an manchen Tagen hatte wu
 Als nächstes folgt für mich der MQTT Client. Dieser soll die Bestandsveränderungen an den MQTTBroker senden. 
 Das Python Programm soll in eine schon vorher gefertigte JSON Datei die Bestandsdaten reinschreiben und danach senden.
 
+
+10.06.2025
+
+Der MQTT Client wurde erstellt und stellt erfolgreich eine Verbindung mit dem MQTTRabbit eine Verbindung her. 
+Am Anfang gab es ein paar Komplikationen wegen der Version von MQTT und paho. 
+Diese wurden aber behoben. Des weiteren wurde die Verbidnung und der Datenversand getestet und anhand der Graphen überprüft.
+Das Programm wurde mit Kommentaren für die Verständlichkeit verbessert.
