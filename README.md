@@ -1,93 +1,145 @@
-# Pick by Light
-Hello World!
 
+# Bedienungsanleitung Pick-by-Light
 
-## Getting started
+## Hardware-Aufbau
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- 8 LCDs, jeweils mit einem GND / VCC / SDA / SCL-Anschluss  
+- 8 Touchsensoren, jeweils mit VCC / GND / IO-Anschluss  
+- 1 LED-Streifen, mit GND / VCC / IO-Anschluss  
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+<img src="Bilder/Raspberry-Pi-5-Pinout--1210x642.jpg" width="30%" />
 
-## Add your files
+---
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## Anschluss der Stromversorgung an das Breadboard
 
+Zur ordentlichen Versorgung aller Hardware-Komponenten werden zwei verschiedene Spannungslevel benötigt. Diese sollten über das Breadboard eingerichtet werden:
+
+1. **3V-Versorgung (Touchsensoren):**  
+   Verwende zwei Jumperkabel und verbinde den 3V-Pin (Pin 1) sowie einen beliebigen GND-Pin des Raspberry Pi 5 mit den Plus- und Minusschienen des Breadboards.  
+   → Die **Touchsensoren** werden später an diese Spannungsschiene angeschlossen.
+
+2. **5V-Versorgung (Displays & LED-Streifen):**  
+   Verwende zwei weitere Jumperkabel, um dein Netzteil mit der zweiten Plus- und Minusschiene des Breadboards zu verbinden.  
+   → Diese 5V-Schiene versorgt den **LED-Streifen** und die **LCDs**.
+
+**Tipp:** Verbinde beide GND-Schienen des Breadboards mit einem weiteren Jumperkabel, um einen *"Common Ground"* zwischen allen Komponenten herzustellen.
+
+---
+
+## Anschluss der Displays an den Raspberry Pi 5
+
+<img src="Bilder/lcd-display-to-arduino-wiring.png" width="30%" />
+
+### Stromanschluss
+
+- Die **GND-Kabel** der I²C-Backpacks **müssen** mit der GND-Schiene des Breadboards verbunden werden.
+- Die **VCC-Kabel** **müssen** mit der **5V-Schiene** verbunden werden.  
+  → Falsche Spannungsversorgung (z. B. 3V) oder falsche Polarität können zur **Zerstörung** des I²C-Backpacks und des LCDs führen.
+
+> **Warnung:** Werden die Chips der I²C-Backpacks heiß, **sofort Strom trennen**!
+
+### I²C-Verbindung
+
+- Die GPIOs 2 und 3 (physische Pins 3 und 5) des Raspberry Pi dienen als **SDA** und **SCL**.
+- Lege diese über Jumperkabel in die mittleren Reihen des Breadboards.
+- Pro Breadboard-Zeile können 3–4 Displays untergebracht werden. Bei mehr Displays erweitere die I²C-Leitung mit weiteren Jumperkabeln.
+- Schließe SDA/SCL der Displays entsprechend an die vorbereiteten I²C-Schienen an.
+
+**Überprüfung:**  
+Verwende folgenden Befehl, um die angeschlossenen I²C-Geräte zu überprüfen:
+
+```bash
+i2cdetect -y 1
 ```
-cd existing_repo
-git remote add origin https://git.hs-offenburg.de/dsc/dsc-lab/lieferant/pick-by-light.git
-git branch -M main
-git push -uf origin main
+
+---
+
+## Anschluss des LED-Streifens
+
+- Der LED-Streifen benötigt eine stabile **5V-Stromversorgung** (wie oben beschrieben).
+- Achte auch hier auf **korrekte Polarität**, um Schäden zu vermeiden.
+- Der **IO-Anschluss** (Datenleitung) kann direkt oder über das Breadboard mit einem GPIO-Pin verbunden werden.
+
+In unserem Programm ist GPIO **18** vorgesehen:
+
+```python
+# Datei: led_controller.py
+# Klasse: LEDStrip
+
+def __init__(self, num_pixels=150, brightness=0.3, pin=board.D18):
+    self.num_pixels = num_pixels
+    self.pixels = neopixel.NeoPixel(pin, num_pixels, brightness=brightness, auto_write=False)
 ```
 
-## Integrate with your tools
+---
 
-- [ ] [Set up project integrations](https://git.hs-offenburg.de/dsc/dsc-lab/lieferant/pick-by-light/-/settings/integrations)
+## Anschluss der Touchsensoren
 
-## Collaborate with your team
+- Die Touchsensoren werden mit der **3V-Schiene** des Breadboards verbunden.
+- Der IO-Anschluss jedes Sensors kann frei an beliebige GPIOs angeschlossen werden.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Vordefinierte Pins im Code:
 
-## Test and Deploy
+```python
+# Datei: system_controller.py
+# Klasse: Microcontroller
 
-Use the built-in continuous integration in GitLab.
+self.touch_sensors = {
+    1: TouchSensor(board.D4),
+    2: TouchSensor(board.D17),
+    # 3: TouchSensor(board.D27),
+    # 4: TouchSensor(board.D22),
+    # 5: TouchSensor(board.D10),
+    # 6: TouchSensor(board.D5),
+    # 7: TouchSensor(board.D0),
+    # 8: TouchSensor(board.D6),
+}
+```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+> **Hinweis:** Die verwendeten `board.DXX`-Bezeichner beziehen sich auf **GPIO-Nummern**, nicht auf die physischen Pin-Nummern des Raspberry Pi.
 
-***
+---
 
-# Editing this README
+## Starten des Programms
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+*(Platzhalter – hier ggf. später ergänzen)*
 
-## Suggestions for a good README
+---
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Anlegen von Kommissionierungsaufträgen
 
-## Name
-Choose a self-explaining name for your project.
+Unter Aufruf des Pfades `/admin/` kann unsere Admin-Konsole aufgerufen werden.  
+Über diese können neue Aufträge angelegt, die Bestände der Boxen eingerichtet oder die Boxen komplett neu konfiguriert werden.  
+Weiterhin können die mit den Aufträgen verbundenen Order-Items eingerichtet werden.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+---
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## Ausführen von Aufträgen
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Unter Aufruf des Pfades `/orders/` können die Aufträge betrachtet und ausgeführt werden.  
+Durch Auswahl eines Auftrags in der Liste und durch Bestätigung des Buttons kann ein Auftrag ausgeführt werden.  
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+> **Wichtig:** Es können mehrere Aufträge parallel ausgeführt werden, **sofern sie keine gemeinsamen Lagerboxen verwenden**.  
+Das gleichzeitige Beenden mehrerer Aufträge kann zu schwerwiegenden Fehlern führen. Daher wird empfohlen:
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+1. Nach Beendigung eines Auftrags zum Bildschirm zurückzukehren.
+2. Den Abschluss über die Alert-Meldung zu bestätigen.
+3. Erst danach einen weiteren Auftrag wie zuvor abzuschließen.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+---
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## Bekannte Bugs und deren Lösung
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Sollten die Bildschirme anfangen, fehlerhafte Nachrichten oder unlesbare Zeichen darzustellen, wie z. B.:
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+<img src="Bilder/8fe6c52ef1f6ea6e241c8fc2296893d7373c6728_2_666x500.jpeg" width="30%" />
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+dann empfiehlt es sich, folgende Schritte durchzuführen:
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+1. Die Stromverbindung zur **5V-Schiene** des Breadboards kurzzeitig trennen.
+2. Den `mqtt_service`, welcher die Hardware kontrolliert, herunterfahren und neu starten.
+3. **3–5 Sekunden** warten, um die Displays vollständig zurückzusetzen.
+4. Die Hardware-Komponenten und den `mqtt_service` neu starten.
+5. Den Auftrag erneut ausführen.
+---
