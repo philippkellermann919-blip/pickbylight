@@ -46,11 +46,7 @@ def handle_order_start(order_id, boxes):
         confirmed = set()
 
         # Light up all box zones
-        for box in boxes:
-            pos = box['position']
-            start_led = (pos - 1) * 8
-            end_led = start_led + 8
-            controller.led_strip.set_pixel(start_led, end_led, (0, 255, 0))  # Green for ready
+        controller.ledSet(boxes, color=(0, 255, 0))
 
         while not cancel_event.is_set() and len(confirmed) < len(boxes):
             for box in boxes:
@@ -68,7 +64,7 @@ def handle_order_start(order_id, boxes):
                     confirmed.add(box_id)
 
                     # Clear LEDs and display
-                    controller.led_strip.set_pixel((pos - 1) * 8, (pos - 1) * 8 + 8, (0, 0, 0))
+                    controller.clear_led_for_box(pos)
                     lcd = controller.lcds.get(pos)
                     lcd.clear()
                     
@@ -119,16 +115,22 @@ def handle_order_start(order_id, boxes):
             )
             order.is_completed = True
             order.save()
-#             boxen_array = list(Stock.objects.values('position', 'form', 'color', 'stock'))
-#             print("sending to HSO")
-#             mqtt_client = MQTTClientHandler(
-#                 broker="dev.dsc.hs-offenburg.de",
-#                 port=8883,
-#                 username="pick_by_light",
-#                 password="Pick123",
-#                 topic="pickbylight"
-#             )
-#             mqtt_client.set_data(order_id,order,boxen_array)
+            boxen_array = list(Stock.objects.values('position', 'form', 'color', 'stock'))
+            print("sending to HSO")
+            mqtt_client = MQTTClientHandler(
+                broker="dev.dsc.hs-offenburg.de",
+                port=8883,
+                username="pick_by_light",
+                password="Pick123",
+                topic="pickbylight"
+            )
+            order_dict = {
+                "id": order.id,
+                "is_completed": order.is_completed,
+                "created_at": order.created_at.isoformat(),
+                # ggf. mehr Felder
+            }
+            mqtt_client.set_data(order_id, order_dict, boxen_array)            
             controller.initial()
         for box in boxes:
             if box_ownership.get(box["id"]) == order_id:
@@ -148,7 +150,7 @@ def handle_order_cancel(order_id, boxes):
     event = cancel_events.get(order_id)
     if event:
         event.set()
-        controller.led_strip.clear()
+        controller.clear_led_for_boxes(boxes)
         # Optional cleanup:
         active_threads.pop(order_id, None)
         cancel_events.pop(order_id, None)

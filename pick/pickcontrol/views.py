@@ -20,6 +20,19 @@ def orders(request):
 def order_detail(request, order_id):
     order = get_object_or_404(Order, id=order_id)
 
+    # Define box_payloads early so it's available to both start and cancel
+    box_payloads = []
+    for item in order.items.all():
+        box = item.box
+        box_payloads.append({
+            'id': box.id,
+            'position': box.position,
+            'form': box.form,
+            'color': box.color,
+            'stock': box.stock,
+            'quantity': item.quantity,
+        })
+
     if request.method == 'POST':
         if 'cancel_order' in request.POST:
             try:
@@ -36,27 +49,15 @@ def order_detail(request, order_id):
 
         # Step 1: Check feasibility
         insufficient_boxes = []
-        box_payloads = []
-
         for item in order.items.all():
-            box = item.box
-            if item.quantity > box.stock:
+            if item.quantity > item.box.stock:
                 insufficient_boxes.append({
-                    'box_id': box.id,
-                    'position': box.position,
-                    'form': box.form,
-                    'color': box.color,
+                    'box_id': item.box.id,
+                    'position': item.box.position,
+                    'form': item.box.form,
+                    'color': item.box.color,
                     'required': item.quantity,
-                    'available': box.stock,
-                })
-            else:
-                box_payloads.append({
-                    'id': box.id,
-                    'position': box.position,
-                    'form': box.form,
-                    'color': box.color,
-                    'stock': box.stock,
-                    'quantity': item.quantity,
+                    'available': item.box.stock,
                 })
 
         if insufficient_boxes:
@@ -69,7 +70,7 @@ def order_detail(request, order_id):
                 )
             return render(request, 'order_detail.html', {'order': order})
 
-        # Step 2: Send MQTT command
+        # Step 2: Send MQTT start command
         try:
             send_order_command({
                 'command': 'start',
@@ -82,4 +83,5 @@ def order_detail(request, order_id):
             return render(request, 'order_detail.html', {'order': order})
 
     return render(request, 'order_detail.html', {'order': order})
+
 
