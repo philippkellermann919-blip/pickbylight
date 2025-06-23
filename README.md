@@ -102,14 +102,18 @@ self.touch_sensors = {
 ---
 
 ## Starten des Programms
+<br>
 
-*(Platzhalter – hier ggf. später ergänzen)*
+Die Software wird in zwei getrennten Komponenten gestartet, somit werden zum Starten auch zwei Konsolen-Fenster benötigt. Beide Komponenten müssen innerhalb der virtuellen Umgebung "pickby" gestartet werden. Diese wird im Basisordner des Projektes über den Befehl `source pickby/bin/activate` gestartet.  
+Der Server wird im Ordner "pick-by-light" durch den Befehl `daphne config.asgi:application` gestartet. Alternativ kann der Server auch über `python3 manage.py runserver` gestartet werden, wobei auf diese Weise keine asynchrone Kommunikation zwischen der Hardware und der UI möglich ist, um die UI dynamisch zu refreschen.
+
+
 
 ---
 
 ## Anlegen von Kommissionierungsaufträgen
 
-Unter Aufruf des Pfades `/admin/` kann unsere Admin-Konsole aufgerufen werden.  
+Unter Aufruf des Pfades `127.0.0.1:8000/admin/` kann unsere Admin-Konsole aufgerufen werden.  
 Über diese können neue Aufträge angelegt, die Bestände der Boxen eingerichtet oder die Boxen komplett neu konfiguriert werden.  
 Weiterhin können die mit den Aufträgen verbundenen Order-Items eingerichtet werden.
 
@@ -117,7 +121,7 @@ Weiterhin können die mit den Aufträgen verbundenen Order-Items eingerichtet we
 
 ## Ausführen von Aufträgen
 
-Unter Aufruf des Pfades `/orders/` können die Aufträge betrachtet und ausgeführt werden.  
+Unter Aufruf des Pfades `127.0.0.1:8000/orders/` können die Aufträge betrachtet und ausgeführt werden.  
 Durch Auswahl eines Auftrags in der Liste und durch Bestätigung des Buttons kann ein Auftrag ausgeführt werden.  
 
 > **Wichtig:** Es können mehrere Aufträge parallel ausgeführt werden, **sofern sie keine gemeinsamen Lagerboxen verwenden**.  
