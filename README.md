@@ -153,6 +153,7 @@ dann empfiehlt es sich, folgende Schritte durchzuführen:
 5. Den Auftrag erneut ausführen.
 ---
 <br>
+
 ### 2. Adminkonsole lädt nur als unformatierte HTML-Seite
 
 Wenn die Admin-Konsole unter `http://127.0.0.1:8000/admin/` nicht korrekt formatiert geladen wird (z. B. ohne CSS/JS), dann:
