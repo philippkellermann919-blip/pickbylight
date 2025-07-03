@@ -138,9 +138,11 @@ Das gleichzeitige Beenden mehrerer Aufträge kann zu schwerwiegenden Fehlern fü
 <br>
 Fehlerhafte Nachrichten auf den LCD'S
 <br>
+<img src="Bilder/8fe6c52ef1f6ea6e241c8fc2296893d7373c6728_2_666x500.jpeg" width="30%" />
+<br>
 Sollten die Bildschirme anfangen, fehlerhafte Nachrichten oder unlesbare Zeichen darzustellen, wie z. B.:
 
-<img src="Bilder/8fe6c52ef1f6ea6e241c8fc2296893d7373c6728_2_666x500.jpeg" width="30%" />
+
 
 dann empfiehlt es sich, folgende Schritte durchzuführen:
 
