@@ -135,6 +135,9 @@ Das gleichzeitige Beenden mehrerer Aufträge kann zu schwerwiegenden Fehlern fü
 
 ## Bekannte Bugs und deren Lösung
 
+<br>
+Fehlerhafte Nachrichten auf den LCD'S
+<br>
 Sollten die Bildschirme anfangen, fehlerhafte Nachrichten oder unlesbare Zeichen darzustellen, wie z. B.:
 
 <img src="Bilder/8fe6c52ef1f6ea6e241c8fc2296893d7373c6728_2_666x500.jpeg" width="30%" />
@@ -147,3 +150,21 @@ dann empfiehlt es sich, folgende Schritte durchzuführen:
 4. Die Hardware-Komponenten und den `mqtt_service` neu starten.
 5. Den Auftrag erneut ausführen.
 ---
+### 2. Adminkonsole lädt nur als unformatierte HTML-Seite
+
+Wenn die Admin-Konsole unter `http://127.0.0.1:8000/admin/` nicht korrekt formatiert geladen wird (z. B. ohne CSS/JS), dann:
+
+1. Stoppe den laufenden Django-Server mit `CTRL+C`.
+2. Starte den Server erneut mit:
+   ```bash
+   python manage.py runserver
+   ```
+3. Melde dich als Superuser an.
+4. Beende den Server erneut mit `CTRL+C`.
+5. Starte ihn korrekt **asynchron** mit:
+   ```bash
+   daphne config.asgi:application
+   ```
+
+> 💡 **Tipp:** Der Fehler tritt meist dann auf, wenn der Server zuerst mit Daphne gestartet wird, ohne dass zuvor ein Zugriff mit einem autorisierten User erfolgt ist.
+
