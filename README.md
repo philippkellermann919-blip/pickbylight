@@ -102,10 +102,64 @@ self.touch_sensors = {
 ---
 
 ## Starten des Programms
-<br>
 
-Die Software wird in zwei getrennten Komponenten gestartet, somit werden zum Starten auch zwei Konsolen-Fenster benötigt. Beide Komponenten müssen innerhalb der virtuellen Umgebung "pickby" gestartet werden. Diese wird im Basisordner des Projektes über den Befehl `source pickby/bin/activate` gestartet.  
-Der Server wird im Ordner "pick-by-light" durch den Befehl `daphne config.asgi:application` gestartet. Alternativ kann der Server auch über `python3 manage.py runserver` gestartet werden, wobei auf diese Weise keine asynchrone Kommunikation zwischen der Hardware und der UI möglich ist, um die UI dynamisch zu refreschen.
+Die Software besteht aus zwei getrennt laufenden Komponenten, daher werden zum Start **zwei Konsolen-Fenster** benötigt. Beide müssen innerhalb der **virtuellen Umgebung `pickby`** ausgeführt werden.
+
+### 1. Virtuelle Umgebung aktivieren
+
+In beiden Fenstern muss zuerst im Projekt-Basisordner die virtuelle Umgebung aktiviert werden:
+
+```bash
+source pickby/bin/activate
+```
+
+---
+
+### 2. Start des Django-Servers
+
+Wechsle in das Verzeichnis `pick-by-light` und starte den Server wie folgt:
+
+```bash
+cd pick-by-light
+daphne config.asgi:application
+```
+
+💡 Alternativ kann der Server auch mit folgendem Befehl gestartet werden:
+
+```bash
+python3 manage.py runserver
+```
+
+> ⚠️ Hinweis: Bei dieser Methode ist keine asynchrone Kommunikation mit der Hardware möglich, wodurch die UI nicht dynamisch aktualisiert wird. Es kann jedoch ratsam sein, den Server einmal initial auf diese Weise zu starten, um sich bei der Admin-Konsole zu autorisieren.
+
+---
+
+### 3. Start der MQTT-Komponente
+
+Im zweiten Konsolenfenster:
+
+1. Stelle sicher, dass auch hier die virtuelle Umgebung aktiviert ist.
+2. Navigiere in das `Hardware`-Verzeichnis.
+3. Starte den MQTT-Dienst mit:
+
+```bash
+cd Hardware
+python3 mqtt_service.py
+```
+
+---
+
+### 4. Mosquitto MQTT-Broker
+
+Stelle sicher, dass auf dem ausführenden Gerät der **Mosquitto MQTT-Broker installiert und gestartet** ist.  
+Du kannst ihn z. B. unter Debian/Ubuntu mit folgendem Befehl installieren:
+
+```bash
+sudo apt install mosquitto mosquitto-clients
+sudo systemctl enable --now mosquitto
+```
+
+> Ohne laufenden Mosquitto-Dienst kann keine Kommunikation zwischen Backend und Hardware stattfinden.
 
 
 
