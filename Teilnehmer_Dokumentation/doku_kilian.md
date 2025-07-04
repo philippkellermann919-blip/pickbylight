@@ -19,7 +19,6 @@
 ![Adminpnael](Bilder/Djangoadmin.png)
 
 
-
 ---
 
 ## Sonstige Projektarbeit
