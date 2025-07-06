@@ -165,3 +165,30 @@ Durch diese Änderungen wird die Kommissionierlogik deutlich robuster und praxis
 - Vollständig in Django-Views integriert
 - Erweiterbar auf bis zu neun Boxen mit individueller Anzeige und Eingabe
 
+### Wöchentliches Update: 20. – 27. Mai 2025
+
+_(Hier Inhalt ergänzen)_
+
+---
+
+### Wöchentliches Update: 27. Mai – 03. Juni 2025
+
+_(Hier Inhalt ergänzen)_
+
+---
+
+### Wöchentliches Update: 03. – 10. Juni 2025
+
+_(Hier Inhalt ergänzen)_
+
+---
+
+### Wöchentliches Update: 10. – 17. Juni 2025
+
+_(Hier Inhalt ergänzen)_
+
+---
+
+### Wöchentliches Update: 17. – 24. Juni 2025
+
+_(Hier Inhalt ergänzen)_
