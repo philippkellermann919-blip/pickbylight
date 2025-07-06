@@ -4,25 +4,22 @@ import board
 import digitalio
 import neopixel
 
-# === LCD Setup ===
+
 from adafruit_pcf8574 import PCF8574
 from adafruit_character_lcd.character_lcd import Character_LCD_Mono
 import busio
 
-# === Config ===
-TOUCH_PIN = board.D4     # TTP223 OUT → GPIO17
+
+TOUCH_PIN = board.D14     # TTP223 OUT → GPIO17
 LED_PIN = board.D18       # NeoPixel DIN → GPIO18
 NUM_PIXELS = 150
 BRIGHTNESS = 0.3
 WAVE_SPEED = 0.05
 
-# === I2C LCD Setup ===
-print("I2C LCD ...")
 i2c = busio.I2C(board.SCL, board.SDA)
-pcf = PCF8574(i2c, address=0x25)
+pcf = PCF8574(i2c, address=0x27)
 time.sleep(0.5)
 
-print("Backlight ...")
 rs = pcf.get_pin(0)
 en = pcf.get_pin(2)
 d4 = pcf.get_pin(4)
@@ -36,19 +33,15 @@ lcd_columns = 16
 lcd_rows = 2
 lcd = Character_LCD_Mono(rs, en, d4, d5, d6, d7, columns=lcd_columns, lines=lcd_rows)
 
-# === Touch input setup ===
-print("Touch sensor ...")
+
 touch = digitalio.DigitalInOut(TOUCH_PIN)
 touch.direction = digitalio.Direction.INPUT
 touch.pull = digitalio.Pull.DOWN  # TTP223 idles LOW, goes HIGH on touch
 
-print("NeoPixel ...")
-# === NeoPixel strip setup ===
+
 pixels = neopixel.NeoPixel(LED_PIN, NUM_PIXELS, brightness=BRIGHTNESS, auto_write=False)
 
-print("Initialized so far!")
 
-# === Animation Loop ===
 def wave_animation():
     t = time.monotonic()
     for i in range(NUM_PIXELS):
@@ -64,7 +57,6 @@ print("Running. Touch the sensor to stop the animation.")
 try:
     lcd.clear()
     lcd.message = "Follow lights to\npick up item"
-    print("Follow lights to pick up item")
 
     last_touch_state = False
 
@@ -73,7 +65,6 @@ try:
             if not last_touch_state:
                 lcd.clear()
                 lcd.message = "Waiting for next\nactivation..."
-                print("Waiting for next activation")
                 last_touch_state = True
 
             pixels.fill((0, 0, 0))
@@ -83,7 +74,6 @@ try:
             if last_touch_state:
                 lcd.clear()
                 lcd.message = "Follow lights to\npick up item"
-                print("Follow lights to pick up item")
                 last_touch_state = False
 
             wave_animation()
